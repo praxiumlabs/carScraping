@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Scraper Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-car"></i> Car Scraper Dashboard</h1>
+                <div class="header-actions">
+                    <button id="scrapeBtn" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Scrape Now
+                    </button>
+                    <button id="addSampleBtn" class="btn btn-secondary">
+                        <i class="fas fa-plus"></i> Add Sample Data
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalListings">0</h3>
+                        <p>Total Listings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="priceRange">$0 - $0</h3>
+                        <p>Price Range</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="yearRange">0 - 0</h3>
+                        <p>Year Range</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="sources">0 Sources</h3>
+                        <p>Data Sources</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters Section -->
+        <section class="filters-section">
+            <div class="filters-header">
+                <h2><i class="fas fa-filter"></i> Filters</h2>
+                <button id="clearFiltersBtn" class="btn btn-outline">Clear All</button>
+            </div>
+            
+            <div class="filters-grid">
+                <!-- Search -->
+                <div class="filter-group">
+                    <label for="searchInput">Search</label>
+                    <input type="text" id="searchInput" placeholder="Search cars...">
+                </div>
+
+                <!-- Price Range -->
+                <div class="filter-group">
+                    <label>Price Range</label>
+                    <div class="range-container">
+                        <input type="number" id="minPrice" placeholder="Min" min="0">
+                        <span>-</span>
+                        <input type="number" id="maxPrice" placeholder="Max" min="0">
+                    </div>
+                </div>
+
+                <!-- Year Range -->
+                <div class="filter-group">
+                    <label>Year Range</label>
+                    <div class="range-container">
+                        <input type="number" id="minYear" placeholder="Min" min="1990" max="2024">
+                        <span>-</span>
+                        <input type="number" id="maxYear" placeholder="Max" min="1990" max="2024">
+                    </div>
+                </div>
+
+                <!-- Mileage Range -->
+                <div class="filter-group">
+                    <label>Mileage Range</label>
+                    <div class="range-container">
+                        <input type="number" id="minMileage" placeholder="Min" min="0">
+                        <span>-</span>
+                        <input type="number" id="maxMileage" placeholder="Max" min="0">
+                    </div>
+                </div>
+
+                <!-- Title Status -->
+                <div class="filter-group">
+                    <label for="titleStatus">Title Status</label>
+                    <select id="titleStatus">
+                        <option value="">All</option>
+                        <option value="Clean">Clean</option>
+                        <option value="Salvage">Salvage</option>
+                        <option value="Rebuilt">Rebuilt</option>
+                    </select>
+                </div>
+
+                <!-- Sort -->
+                <div class="filter-group">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy">
+                        <option value="scraped_at">Date Added</option>
+                        <option value="price">Price</option>
+                        <option value="year">Year</option>
+                        <option value="mileage">Mileage</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Listings Section -->
+        <section class="listings-section">
+            <div class="listings-header">
+                <h2><i class="fas fa-list"></i> Car Listings</h2>
+                <div class="listings-controls">
+                    <span id="listingsCount">0 listings found</span>
+                    <div class="view-toggle">
+                        <button id="gridViewBtn" class="btn btn-icon active">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button id="listViewBtn" class="btn btn-icon">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading listings...</p>
+            </div>
+
+            <!-- Listings Grid -->
+            <div id="listingsGrid" class="listings-grid"></div>
+
+            <!-- No Results -->
+            <div id="noResults" class="no-results" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No listings found</h3>
+                <p>Try adjusting your filters or scrape for new data</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Car Detail Modal -->
+    <div id="carModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Car Details</h2>
+                <button id="closeModal" class="btn btn-icon">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
